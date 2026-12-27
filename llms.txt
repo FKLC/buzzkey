@@ -1,0 +1,65 @@
+# BuzzKey
+
+> Send push notifications to a person's phone or computer using a key they created at https://buzzkey.fklc.dev. No server, account or app. You call the browser push service directly. Messages are always end-to-end encrypted.
+
+## Setup
+
+1. You need a BuzzKey from the user. You cannot create one yourself: it must be made in a browser on the device that will be notified. If you don't have one, tell the user:
+   "Open https://buzzkey.fklc.dev on your phone, tap 'Create a key for this device', then send me the key. On iPhone, add the page to your Home Screen first and open it from there."
+2. Store it as the environment variable or secret BUZZKEY. It is a credential: never commit it, log it or put it in client-side code.
+3. Several devices: join their keys with commas (supported by buzzkey.mjs; split them yourself elsewhere).
+
+## Send from a shell (Node 20+, no dependencies)
+
+    curl -sO https://buzzkey.fklc.dev/buzzkey.mjs
+    BUZZKEY='...' node buzzkey.mjs "Title" "Optional body" "https://optional-link"
+
+Exit code 0 means the push service accepted it. On failure it exits 1 and prints the reason.
+
+## Send from JavaScript (Node 20+, Bun, Deno, edge runtimes)
+
+Copy https://buzzkey.fklc.dev/buzzkey.mjs into the project.
+
+    import { send } from './buzzkey.mjs'
+    await send({ title: 'Title', body: 'Body', url: 'https://...', tag: 'job-42' })
+    // Options: send(message, { key: process.env.BUZZKEY, ttl: 86400, urgency: 'high' })
+
+## Send from Python (pip install pywebpush)
+
+    import base64, json, os
+    from pywebpush import webpush
+    key = json.loads(base64.urlsafe_b64decode(os.environ["BUZZKEY"]))
+    webpush(key, json.dumps({"title": "Title", "body": "Body"}),
+            vapid_private_key=key["vapid"]["privateKey"],
+            vapid_claims={"sub": key["vapid"]["subject"]},
+            ttl=86400, headers={"Urgency": "high"})
+
+## Any other language
+
+Use any Web Push library (RFC 8030, 8291, 8292; content encoding aes128gcm). A BuzzKey is base64url-encoded JSON:
+
+    {
+      "endpoint": "https://...",
+      "keys": { "p256dh": "...", "auth": "..." },
+      "vapid": { "subject": "https://buzzkey.fklc.dev", "publicKey": "...", "privateKey": "..." }
+    }
+
+The object is itself a valid push subscription. The VAPID keys are raw P-256 keys in unpadded base64url.
+
+## Message
+
+JSON, at most 3993 bytes once encoded:
+
+- title (required)
+- body
+- url: http(s) page to open when tapped
+- tag: a new notification with the same tag replaces the old one
+
+## Errors
+
+- 404 or 410: the key was reset or expired. Stop using it and ask the user for a new one.
+- 401 or 403: bad VAPID signature or subject. Use the subject from the key unchanged.
+- 413: the message is too large.
+- 429: too many messages. Wait, honoring Retry-After.
+
+Success means accepted for delivery, not seen. The device may be offline or silenced.

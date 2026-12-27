@@ -1,0 +1,40 @@
+:root { --yellow: #ffd21f; --ink: #17140a; --muted: #5d5745; --paper: #fffdf5; --line: #ded7bf }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif }
+header { background: var(--yellow); padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem 3rem }
+header > *, article, footer { max-width: 42rem; margin-inline: auto }
+.brand { display: flex; align-items: center; gap: .6rem; margin-block: 0 3rem; font-weight: 700; font-size: 1.2rem }
+h1 { margin-block: 0 1rem; font-size: clamp(2.4rem, 9vw, 4.25rem); line-height: 1; letter-spacing: -.035em; font-weight: 800; text-wrap: balance }
+.lead { margin-block: 0 2rem; font-size: 1.2rem; line-height: 1.5; max-width: 36rem; margin-inline: auto; text-wrap: pretty }
+header > .lead { max-width: 42rem }
+.card { background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; padding: 1.25rem }
+.card h2 { margin: 0 0 .5rem; font-size: 1.25rem }
+.card p, .card ol { margin-block: .5rem }
+.card ol { padding-left: 1.4rem }
+button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: .5rem 1rem; color: var(--ink); background: transparent; border: 2px solid var(--ink); border-radius: 10px; cursor: pointer }
+button:hover { background: #f4ecd0 }
+button:disabled { opacity: .6; cursor: default }
+.primary { background: var(--ink); color: var(--paper) }
+.primary:hover { background: #3a3420 }
+#create { width: 100%; min-height: 3.5rem; font-size: 1.15rem }
+.link { min-height: 0; padding: 0; border: 0; text-decoration: underline; font-weight: inherit }
+.link:hover { background: none }
+:focus-visible { outline: 3px solid #1455d9; outline-offset: 2px }
+label { font-weight: 700 }
+textarea { display: block; width: 100%; margin-block: .4rem .8rem; padding: .7rem; resize: vertical; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; font: 1rem/1.4 ui-monospace, monospace; word-break: break-all }
+.row { display: flex; flex-wrap: wrap; gap: .5rem }
+.hint { color: var(--muted); font-size: .95rem }
+#status { font-weight: 600 }
+#status:empty { display: none }
+article, footer { max-width: 44.5rem }
+article { padding: 2.5rem 1.25rem 1rem }
+.brand img { margin-left: -.55rem }
+article h2 { margin: 2.5rem 0 .75rem; font-size: 1.8rem; line-height: 1.2; letter-spacing: -.02em }
+article h2:first-child { margin-top: 0 }
+article h3 { margin: 1.75rem 0 .35rem; font-size: 1.1rem }
+article p { margin-block: .35rem .75rem }
+a { color: inherit; text-underline-offset: .15em }
+code { font: .9em ui-monospace, monospace }
+pre { margin: .5rem 0; padding: 1rem; overflow-x: auto; background: var(--ink); color: #fff6d6; border-radius: 10px; line-height: 1.5 }
+footer { padding: 1.5rem 1.25rem 3rem; color: var(--muted) }

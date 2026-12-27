@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BuzzKey: send push notifications to your phone from any script</title>
+<meta name="description" content="Get a key, give it to your script or AI agent, and it can send push notifications to your phone or computer. Free, open source, end-to-end encrypted. No app, account or server.">
+<link rel="canonical" href="https://buzzkey.fklc.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://buzzkey.fklc.dev/">
+<meta property="og:title" content="BuzzKey: push notifications to your phone from any script">
+<meta property="og:description" content="Get a key, give it to your code or AI agent, get notified. No app, account or server.">
+<meta property="og:image" content="https://buzzkey.fklc.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd21f">
+<meta name="apple-mobile-web-app-title" content="BuzzKey">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="text/plain" href="llms.txt" title="Instructions for AI agents">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="brand"><img src="icon.svg" alt="" width="36" height="36">BuzzKey</p>
+  <h1>Let your code buzz your phone.</h1>
+  <p class="lead">Create a key on the device you want notified. Give it to your script, server or AI agent. No app, account or server needed.</p>
+
+  <main class="card">
+    <section id="start">
+      <button id="create" class="primary">Create a key for this device</button>
+      <p class="hint">Open this page on your phone to get notified there.</p>
+    </section>
+
+    <section id="ready" hidden>
+      <label for="key">Your BuzzKey</label>
+      <textarea id="key" readonly rows="3" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="primary" data-copy="key">Copy key</button>
+        <button id="share">Share</button>
+        <button data-copy="agent">Copy prompt for AI agent</button>
+        <button data-copy="test">Copy test command</button>
+      </div>
+      <p class="hint">Keep it private: anyone who has it can notify this device. <button id="reset" class="link">Reset key</button></p>
+    </section>
+
+    <section id="install" hidden>
+      <h2>One extra step on iPhone and iPad</h2>
+      <p>Apple only allows notifications from sites on your Home Screen (iOS 16.4 or later).</p>
+      <ol>
+        <li>Tap the browser's Share button.</li>
+        <li>Choose <b>Add to Home Screen</b>.</li>
+        <li>Open BuzzKey from its new icon and create your key.</li>
+      </ol>
+    </section>
+
+    <section id="unsupported" hidden>
+      <h2>This browser can't receive web push</h2>
+      <p>Open this page over HTTPS in a current version of Chrome, Edge, Firefox or Safari, outside private browsing.</p>
+    </section>
+
+    <p id="status" role="status"></p>
+    <noscript>Creating a key needs JavaScript, because the key is made on your device.</noscript>
+  </main>
+</header>
+
+<article>
+  <h2>Send a notification</h2>
+  <p>Put your key in an environment variable called <code>BUZZKEY</code>. To reach several devices, separate their keys with commas.</p>
+
+  <h3>Terminal, cron or CI</h3>
+  <pre><code>curl -sO https://buzzkey.fklc.dev/buzzkey.mjs
+node buzzkey.mjs "Backup finished" "42 GB in 12 minutes"</code></pre>
+  <p>Title, then an optional body and an optional link to open. One <a href="buzzkey.mjs">readable file</a> with no dependencies, for Node 20 or later.</p>
+
+  <h3>JavaScript</h3>
+  <pre><code>import { send } from './buzzkey.mjs'
+
+await send({
+  title: 'New signup',
+  body: 'ada@example.com',
+  url: 'https://example.com',
+})</code></pre>
+
+  <h3>Python</h3>
+  <pre><code># pip install pywebpush
+import base64, json, os
+from pywebpush import webpush
+
+key = json.loads(base64.urlsafe_b64decode(os.environ["BUZZKEY"]))
+webpush(
+    key,
+    json.dumps({"title": "Training done", "body": "loss 0.031"}),
+    vapid_private_key=key["vapid"]["privateKey"],
+    vapid_claims={"sub": key["vapid"]["subject"]},
+    ttl=86400,
+    headers={"Urgency": "high"},
+)</code></pre>
+
+  <h3>Any other language</h3>
+  <p>A BuzzKey is base64url-encoded JSON holding a standard Web Push subscription and its VAPID keys. Any <a href="https://github.com/web-push-libs">Web Push library</a> can use it. The <a href="llms.txt">format is documented here</a>.</p>
+
+  <h3>AI agents</h3>
+  <p>Create a key, press <b>Copy prompt for AI agent</b> and paste it into your agent. It points to <a href="llms.txt">llms.txt</a>, which has everything the agent needs.</p>
+
+  <h2>Questions</h2>
+  <h3>Is it end-to-end encrypted?</h3>
+  <p>Yes, always. The Web Push standard requires it, so there is nothing to switch on. Your code encrypts each message and only your browser can decrypt it. The push service that delivers it (Google, Apple, Mozilla or Microsoft) can see when a message was sent and its size, but not what it says.</p>
+  <h3>What does this site store?</h3>
+  <p>Nothing on a server, because there isn't one. Your browser creates the key and saves a copy on your device so you can come back for it. This page's security policy also blocks its scripts from making network requests.</p>
+  <h3>How do I revoke a key?</h3>
+  <p>Open this page on that device and press <b>Reset key</b>, or block notifications for this site.</p>
+  <h3>Does a key expire?</h3>
+  <p>Not on a schedule, but browsers sometimes drop a subscription, for example after you clear site data. Sending then fails with HTTP 404 or 410, and you need a new key.</p>
+  <h3>How is it different from ntfy or Pushover?</h3>
+  <p>Those have their own servers and apps, along with extras such as message history. BuzzKey has none of that: your code talks straight to the push service already built into your browser.</p>
+</article>
+
+<footer>Open source under MIT. <a href="https://github.com/FKLC/buzzkey">Code on GitHub</a></footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>
